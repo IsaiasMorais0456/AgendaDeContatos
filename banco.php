@@ -32,27 +32,25 @@ function gravar_contato($conexao, $contato) {
     $nome = isset($contato['nome']) ? trim($contato['nome']) : '';
     $email = isset($contato['email']) ? trim($contato['email']) : '';
     $telefone = isset($contato['telefone']) ? trim($contato['telefone']) : '';
-    $nascimento = isset($contato['nascimento']) ? trim($contato['nascimento']) : '';
     $categoria = isset($contato['categoria']) ? trim($contato['categoria']) : '';
+    $nascimento = isset($contato['nascimento']) ? trim($contato['nascimento']) : null;
 
-    // Validação dos campos obrigatórios
-    if ($nome === '' || $email === '' || $telefone === '' || $nascimento === '' || $categoria === '') {
-        throw new InvalidArgumentException('Campos obrigatórios ausentes: nome, email, telefone, nascimento, categoria.');
+    if ($nome === '' || $email === '' || $telefone === '' || $categoria === '') {
+        throw new InvalidArgumentException('Campos obrigatórios ausentes: nome, email, telefone, categoria.');
     }
 
-    // Utiliza prepared statement para evitar SQL Injection
-    $stmt = mysqli_prepare($conexao, "INSERT INTO contatos (nome, email, telefone, nascimento, categoria) VALUES (?, ?, ?, ?, ?)");
+    $stmt = mysqli_prepare($conexao, "INSERT INTO contatos (nome, email, telefone, categoria, nascimento) VALUES (?, ?, ?, ?, ?)");
     if ($stmt === false) {
         throw new RuntimeException('Falha ao preparar statement: ' . mysqli_error($conexao));
     }
 
-    mysqli_stmt_bind_param($stmt, 'sssss', $nome, $email, $telefone, $nascimento, $categoria);
+    mysqli_stmt_bind_param($stmt, 'sssss', $nome, $email, $telefone, $categoria, $nascimento);
 
     if (!mysqli_stmt_execute($stmt)) {
         $erro = mysqli_stmt_error($stmt);
         mysqli_stmt_close($stmt);
         throw new RuntimeException('Falha ao executar INSERT: ' . $erro);
-    }   
+    }
 
     mysqli_stmt_close($stmt);
 }
@@ -66,23 +64,23 @@ function apagar_contato($conexao, $id){
 
 // Atualiza os dados de um contato existente, validando os campos
 function alterar_contato($conexao, $contato) {
-    $id = isset($contato['id']) ? (int)$contato['id'] : 0; 
+    $id = isset($contato['id']) ? (int)$contato['id'] : 0;
     $nome = isset($contato['nome']) ? trim($contato['nome']) : '';
     $email = isset($contato['email']) ? trim($contato['email']) : '';
     $telefone = isset($contato['telefone']) ? trim($contato['telefone']) : '';
+    $categoria = isset($contato['categoria']) ? trim($contato['categoria']) : '';
+    $nascimento = isset($contato['nascimento']) ? trim($contato['nascimento']) : null;
 
-    // Validação dos campos obrigatórios
-    if ($id <= 0 || $nome === '' || $email === '' || $telefone === '') {
-        throw new InvalidArgumentException('Campos obrigatórios ausentes ou inválidos: id, nome, email, telefone.');
+    if ($id <= 0 || $nome === '' || $email === '' || $telefone === '' || $categoria === '') {
+        throw new InvalidArgumentException('Campos obrigatórios ausentes ou inválidos: id, nome, email, telefone, categoria.');
     }
 
-    // Utiliza prepared statement para atualização segura
-    $stmt = mysqli_prepare($conexao, "UPDATE contatos SET nome = ?, email = ?, telefone = ? WHERE id = ?");
+    $stmt = mysqli_prepare($conexao, "UPDATE contatos SET nome = ?, email = ?, telefone = ?, categoria = ?, nascimento = ? WHERE id = ?");
     if ($stmt === false) {
         throw new RuntimeException('Falha ao preparar statement: ' . mysqli_error($conexao));
     }
 
-    mysqli_stmt_bind_param($stmt, 'sssi', $nome, $email, $telefone, $id);
+    mysqli_stmt_bind_param($stmt, 'sssssi', $nome, $email, $telefone, $categoria, $nascimento, $id);
 
     if (!mysqli_stmt_execute($stmt)) {
         $erro = mysqli_stmt_error($stmt);
