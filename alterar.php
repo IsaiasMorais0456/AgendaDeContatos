@@ -10,7 +10,7 @@ if ($id <= 0) {
 }
 
 // busca contato
-$res = mysqli_prepare($conexao, "SELECT * FROM contatos WHERE id = ?");
+$res = mysqli_prepare($conexao, "SELECT * FROM contatos WHERE id = ?"); 
 mysqli_stmt_bind_param($res, 'i', $id);
 mysqli_stmt_execute($res);
 $result = mysqli_stmt_get_result($res);
